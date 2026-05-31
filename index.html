@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Namaste Telangana - AI News Summarizer</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Telugu:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for modern icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Background dynamic glow shapes -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="brand-logo">
+                    <span class="logo-text">నమస్తే</span>
+                    <span class="logo-accent">తెలంగాణ</span>
+                </div>
+                <div class="badge neon-border-pink">
+                    <span class="pulse-dot pink"></span>
+                    GenAI Editorial Suite v1.2
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <button class="btn btn-secondary" id="btn-open-settings" title="Configure Gemini API">
+                    <i class="fa-solid fa-gear"></i> Settings
+                </button>
+                <a href="https://telanganatoday.com/" target="_blank" class="btn btn-primary logo-link-btn">
+                    Visit Site <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace-grid">
+            
+            <!-- Left Console: Editor Inputs -->
+            <section class="workspace-card editor-console">
+                <div class="card-header">
+                    <div class="header-title-group">
+                        <i class="fa-solid fa-feather-pointed icon-accent"></i>
+                        <h2>Article Ingestion</h2>
+                    </div>
+                    <span class="helper-text">Input Telugu news or select a preset (English translations provided below presets)</span>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Presets Selector -->
+                    <div class="presets-section">
+                        <label class="section-label">Quick Load Presets:</label>
+                        <div class="presets-container">
+                            <button class="preset-btn active" data-preset="it">
+                                <i class="fa-solid fa-laptop-code"></i> IT Hub Expansion
+                                <span class="preset-sub">Hyderabad growth</span>
+                            </button>
+                            <button class="preset-btn" data-preset="budget">
+                                <i class="fa-solid fa-coins"></i> State Budget
+                                <span class="preset-sub">Agriculture & Welfare</span>
+                            </button>
+                            <button class="preset-btn" data-preset="culture">
+                                <i class="fa-solid fa-om"></i> Bathukamma
+                                <span class="preset-sub">Flower festival</span>
+                            </button>
+                            <button class="preset-btn" data-preset="custom">
+                                <i class="fa-solid fa-file-pen"></i> Clear Custom
+                                <span class="preset-sub">Type your own</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Input Editor Panel -->
+                    <div class="editor-input-wrapper">
+                        <div class="editor-meta-bar">
+                            <span class="char-count" id="input-char-count">0 characters</span>
+                            <button class="text-action-btn" id="btn-paste" title="Paste clipboard text">
+                                <i class="fa-regular fa-clipboard"></i> Paste
+                            </button>
+                        </div>
+                        <textarea id="telugu-article-input" placeholder="ఇక్కడ తెలుగు వార్తా కథనాన్ని నమోదు చేయండి లేదా పైన ఒక ప్రీసెట్‌ను ఎంచుకోండి..."></textarea>
+                    </div>
+
+                    <!-- Tuning Parameters -->
+                    <div class="controls-section">
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <label for="summary-length"><i class="fa-solid fa-sliders"></i> Summary Length</label>
+                                <span class="control-value-indicator" id="length-val">Balanced</span>
+                            </div>
+                            <div class="range-slider-wrapper">
+                                <input type="range" id="summary-length" min="1" max="3" value="2" class="custom-slider">
+                                <div class="slider-labels">
+                                    <span>Concise (TL;DR)</span>
+                                    <span>Balanced</span>
+                                    <span>Detailed</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <div class="control-label-row">
+                                <label for="editorial-tone"><i class="fa-solid fa-wand-magic-sparkles"></i> Editorial Tone</label>
+                            </div>
+                            <div class="segmented-control">
+                                <input type="radio" name="tone" value="formal" id="tone-formal" checked>
+                                <label for="tone-formal">Formal News</label>
+
+                                <input type="radio" name="tone" value="engaging" id="tone-engaging">
+                                <label for="tone-engaging">Engaging/Viral</label>
+
+                                <input type="radio" name="tone" value="whatsapp" id="tone-whatsapp">
+                                <label for="tone-whatsapp">WhatsApp-Ready</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generate Trigger -->
+                    <button class="btn btn-action neon-glow-pink-btn" id="btn-generate">
+                        <span class="btn-text">Generate AI Summary</span>
+                        <i class="fa-solid fa-sparkles btn-icon"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Console: AI Generated Outputs -->
+            <section class="workspace-card output-canvas" id="output-section">
+                <!-- Idle State Placeholder -->
+                <div class="output-placeholder" id="placeholder-view">
+                    <div class="placeholder-icon-wrapper">
+                        <div class="circle-ring ring-1"></div>
+                        <div class="circle-ring ring-2"></div>
+                        <i class="fa-solid fa-brain placeholder-icon"></i>
+                    </div>
+                    <h3>AI Output Terminal</h3>
+                    <p>Load a news article preset or write your own, configure options, and trigger the AI Summarizer above to see real-time generation.</p>
+                    <div class="status-indicator">
+                        <i class="fa-solid fa-circle-check text-success"></i> Engine Idle & Ready
+                    </div>
+                </div>
+
+                <!-- Generation Loading State -->
+                <div class="output-loading hidden" id="loading-view">
+                    <div class="ai-loader-container">
+                        <div class="loading-wave">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <div class="loader-status">
+                            <h4>Gemini AI Synthesizing...</h4>
+                            <p id="loader-message">Inhaling Telugu vocabulary & semantic graphs</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result Interactive Dashboard -->
+                <div class="output-dashboard hidden" id="dashboard-view">
+                    <div class="dashboard-navbar">
+                        <div class="nav-tabs">
+                            <button class="tab-btn active" data-tab="tab-tldr">
+                                <i class="fa-solid fa-compress"></i> TL;DR Summary
+                            </button>
+                            <button class="tab-btn" data-tab="tab-highlights">
+                                <i class="fa-solid fa-list-check"></i> Key Highlights
+                            </button>
+                            <button class="tab-btn" data-tab="tab-channels">
+                                <i class="fa-solid fa-share-nodes"></i> Channel Previews
+                            </button>
+                        </div>
+                        <div class="navbar-actions">
+                            <button class="btn btn-secondary btn-sm toggle-translation-btn active" id="btn-toggle-translation" title="Toggle English Translation Helper">
+                                <i class="fa-solid fa-language"></i> English Helper: ON
+                            </button>
+                            <button class="btn-icon-only text-action-btn" id="btn-reset-output" title="Reset Output">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-content">
+                        <!-- TAB 1: TL;DR Summary -->
+                        <div class="tab-panel active" id="tab-tldr">
+                            <div class="panel-header-row">
+                                <h3><span class="dot-indicator pink-dot"></span> Telugu TL;DR Summary</h3>
+                                <button class="btn btn-secondary btn-sm btn-copy" data-copy-target="tldr-text">
+                                    <i class="fa-regular fa-copy"></i> Copy Telugu
+                                </button>
+                            </div>
+                            <div class="summary-output-card">
+                                <p id="tldr-text" class="telugu-text-render typed-text"></p>
+                                <div class="translation-block" id="tldr-translation-container">
+                                    <div class="translation-divider">English Translation Helper</div>
+                                    <p id="tldr-text-en" class="english-text"></p>
+                                </div>
+                            </div>
+                            <div class="editorial-score-bar">
+                                <div class="score-pill">
+                                    <span class="label">Accuracy:</span>
+                                    <span class="value">99%</span>
+                                </div>
+                                <div class="score-pill">
+                                    <span class="label">Clarity:</span>
+                                    <span class="value">High</span>
+                                </div>
+                                <div class="score-pill">
+                                    <span class="label">Tone:</span>
+                                    <span class="value text-capitalize" id="output-tone-lbl">Formal</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: Key Highlights -->
+                        <div class="tab-panel" id="tab-highlights">
+                            <div class="panel-header-row">
+                                <h3><span class="dot-indicator blue-dot"></span> Core Story Highlights</h3>
+                                <button class="btn btn-secondary btn-sm btn-copy" data-copy-target="highlights-list">
+                                    <i class="fa-regular fa-copy"></i> Copy Telugu Bullets
+                                </button>
+                            </div>
+                            <div class="highlights-output-card">
+                                <ul id="highlights-list" class="telugu-text-render custom-list">
+                                    <!-- Populated dynamically -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: Channel Previews -->
+                        <div class="tab-panel" id="tab-channels">
+                            <div class="channel-layout">
+                                <!-- Left side: Sub-navigation buttons for channels -->
+                                <div class="channel-menu">
+                                    <button class="channel-menu-btn active" data-channel="whatsapp">
+                                        <i class="fa-brands fa-whatsapp whatsapp-color"></i> WhatsApp Share
+                                    </button>
+                                    <button class="channel-menu-btn" data-channel="twitter">
+                                        <i class="fa-brands fa-x-twitter twitter-color"></i> Twitter/X Post
+                                    </button>
+                                    <button class="channel-menu-btn" data-channel="push">
+                                        <i class="fa-solid fa-mobile-screen-button push-color"></i> App Notification
+                                    </button>
+                                </div>
+
+                                <!-- Right side: Dynamic Preview Mockups -->
+                                <div class="channel-display">
+                                    
+                                    <!-- WHATSAPP VIEW -->
+                                    <div class="channel-preview-card active" id="channel-whatsapp">
+                                        <div class="whatsapp-chat-header">
+                                            <div class="wa-avatar"><i class="fa-brands fa-whatsapp"></i></div>
+                                            <div class="wa-info">
+                                                <span class="wa-name">NT Desk Broadcast</span>
+                                                <span class="wa-status">online</span>
+                                            </div>
+                                            <div class="wa-icons">
+                                                <i class="fa-solid fa-video"></i>
+                                                <i class="fa-solid fa-phone"></i>
+                                            </div>
+                                        </div>
+                                        <div class="whatsapp-chat-body">
+                                            <div class="wa-message-bubble">
+                                                <div class="wa-message-content telugu-text-render" id="wa-share-content">
+                                                    <!-- Dynamic WhatsApp template -->
+                                                </div>
+                                                <div class="translation-block no-bg" id="wa-translation-container">
+                                                    <div class="translation-divider bg-wa">English Translation Helper</div>
+                                                    <div class="english-text small-text" id="wa-share-content-en"></div>
+                                                </div>
+                                                <div class="wa-message-time">12:50 PM</div>
+                                            </div>
+                                        </div>
+                                        <div class="channel-footer-actions">
+                                            <button class="btn btn-whatsapp btn-copy" data-copy-target="wa-share-content">
+                                                <i class="fa-regular fa-copy"></i> Copy WhatsApp Message
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- TWITTER/X VIEW -->
+                                    <div class="channel-preview-card" id="channel-twitter">
+                                        <div class="twitter-container">
+                                            <div class="twitter-header">
+                                                <div class="t-avatar"></div>
+                                                <div class="t-user-info">
+                                                    <span class="t-name">నమస్తే తెలంగాణ</span>
+                                                    <span class="t-handle">@ntdailyonline <i class="fa-solid fa-circle-check verification-badge"></i></span>
+                                                </div>
+                                                <i class="fa-solid fa-ellipsis t-more"></i>
+                                            </div>
+                                            <div class="twitter-body telugu-text-render" id="twitter-post-content">
+                                                <!-- Dynamic Tweet text -->
+                                            </div>
+                                            <div class="translation-block" id="twitter-translation-container">
+                                                <div class="translation-divider">English Translation Helper</div>
+                                                <p class="english-text" id="twitter-post-content-en"></p>
+                                            </div>
+                                            <div class="twitter-metrics">
+                                                <span><strong>12.4K</strong> Views</span>
+                                            </div>
+                                            <div class="twitter-actions">
+                                                <i class="fa-regular fa-comment"></i>
+                                                <i class="fa-solid fa-retweet"></i>
+                                                <i class="fa-regular fa-heart"></i>
+                                                <i class="fa-regular fa-bookmark"></i>
+                                                <i class="fa-solid fa-share-nodes"></i>
+                                            </div>
+                                        </div>
+                                        <div class="channel-footer-actions">
+                                            <div class="char-progress-wrapper">
+                                                <span class="char-limit-indicator" id="twitter-char-count">0 / 280 chars</span>
+                                            </div>
+                                            <button class="btn btn-twitter btn-copy" data-copy-target="twitter-post-content">
+                                                <i class="fa-regular fa-copy"></i> Copy Tweet Text
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- PUSH NOTIFICATION (SMARTPHONE MOCKUP) -->
+                                    <div class="channel-preview-card" id="channel-push">
+                                        <div class="smartphone-mockup-wrapper">
+                                            <div class="phone-case">
+                                                <div class="phone-screen">
+                                                    <!-- Notch -->
+                                                    <div class="phone-notch"></div>
+                                                    <!-- Lock Screen Details -->
+                                                    <div class="lock-screen-header">
+                                                        <div class="phone-time" id="mockup-clock">12:52</div>
+                                                        <div class="phone-icons">
+                                                            <i class="fa-solid fa-signal"></i>
+                                                            <i class="fa-solid fa-wifi"></i>
+                                                            <i class="fa-solid fa-battery-three-quarters"></i>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <!-- Notification Banner Slider -->
+                                                    <div class="phone-notification-container">
+                                                        <div class="phone-notification neon-glow-pink">
+                                                            <div class="notification-header">
+                                                                <div class="app-icon-logo">న</div>
+                                                                <span class="app-name">నమస్తే తెలంగాణ</span>
+                                                                <span class="notification-time">ఇప్పుడే</span>
+                                                            </div>
+                                                            <div class="notification-body">
+                                                                <!-- Telugu View -->
+                                                                <div id="push-telugu-block">
+                                                                    <h4 id="push-title" class="telugu-text-render">ఐటీ విస్తరణ!</h4>
+                                                                    <p id="push-body" class="telugu-text-render">ద్వితీయ శ్రేణి నగరాలకు ఐటీ హబ్‌లు...</p>
+                                                                </div>
+                                                                <!-- English View -->
+                                                                <div id="push-english-block" class="hidden">
+                                                                    <h4 id="push-title-en" class="english-text-bold">IT Expansion!</h4>
+                                                                    <p id="push-body-en" class="english-text-small">IT hubs expanding to Tier-2 towns...</p>
+                                                                </div>
+                                                            </div>
+                                                            <div class="notification-actions">
+                                                                <span id="push-action-lbl">చదవడానికి నొక్కండి</span>
+                                                                <i class="fa-solid fa-chevron-right"></i>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="phone-bottom-indicator"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="channel-footer-actions text-center-x">
+                                            <span class="info-tag-text"><i class="fa-solid fa-circle-info"></i> Notification displays in Telugu on lockscreen (toggle English Helper to view English layout inside mockup).</span>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- API Configuration Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-gears icon-accent"></i> System Settings</h3>
+                <button class="btn-icon-only modal-close" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-form-group">
+                    <label for="gemini-api-key">Gemini AI API Key</label>
+                    <div class="api-key-input-wrapper">
+                        <input type="password" id="gemini-api-key" placeholder="AIzaSy... Enter your Gemini API Key">
+                        <button class="btn-toggle-visibility" id="btn-toggle-key-visibility" title="Show/Hide Key">
+                            <i class="fa-solid fa-eye-slash"></i>
+                        </button>
+                    </div>
+                    <span class="form-help-text">
+                        If provided, the assistant calls live `gemini-2.5-flash` directly from your browser. 
+                        If left blank, the app will run in **Demo Simulation Mode** with pre-built Telugu summaries.
+                    </span>
+                </div>
+                
+                <div class="api-instructions-card">
+                    <h4>How to get a free API Key?</h4>
+                    <ol>
+                        <li>Go to Google AI Studio: <a href="https://aistudio.google.com/" target="_blank">aistudio.google.com <i class="fa-solid fa-arrow-up-right-from-square"></i></a>.</li>
+                        <li>Log in and click "Get API Key".</li>
+                        <li>Paste your key above. It is securely saved in your browser's local storage.</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-clear-settings">Clear Saved Key</button>
+                <button class="btn btn-primary" id="btn-save-settings">Save & Apply Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js" type="module"></script>
+</body>
+</html>
